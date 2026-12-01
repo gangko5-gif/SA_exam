@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건축구조기술사 기출 뷰어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study tool, exam-room plain
+   IDEA: the official exam sheet pulled from a filing drawer by round, period, number
+   PICTURE: the problem itself, printed on a white sheet, large
+   COLOUR and TYPE: stone ground, black ink, brick accent; Schibsted Grotesk + Noto Sans KR
+   LAYOUT: picker strip on top, the sheet as the picture, finder below */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5d5750,#a39d95);--line:light-dark(#cfcac2,#36322d);--panel:light-dark(#fff,#211e1b);--brick:#c8371e;--brick2:light-dark(#fbe3dd,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 4px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--ink);color:var(--bg);padding:12px;border-radius:12px}
+.pick label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+select,input{font:inherit;font-size:16px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.pick select{min-width:96px}
+button{font:inherit;font-weight:600;height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:0;background:var(--brick);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+button:focus-visible,select:focus-visible,input:focus-visible,.res button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.nav{margin-left:auto;display:flex;gap:6px}
+.sheet{margin-top:16px;background:var(--panel);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.key{font-weight:800;font-size:22px;margin-right:6px;white-space:nowrap}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);white-space:nowrap}
+.chip.t{background:var(--brick);color:#fff;font-weight:600}
+.chip.r{background:var(--brick2);font-weight:600}
+.paper{background:#fff;padding:clamp(10px,2vw,22px);text-align:center}
+.paper img{max-width:100%;height:auto;display:block;margin:0 auto}
+.spr{position:relative;overflow:hidden;width:100%;max-width:1094px;margin:0 auto}
+.spr img{position:absolute;left:0;width:100%;max-width:none}
+.txt{padding:22px 18px;font-size:17px;text-align:left;color:var(--ink);background:var(--panel)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.extra{padding:0 16px 14px;font-size:13px;color:var(--mute)}
+h2{font-size:20px;margin:34px 0 10px}
+.find{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr) minmax(0,1.6fr);gap:8px;align-items:center}
+.checks{display:flex;gap:6px}
+.ck{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--brick);margin:0}
+.ck:has(input:checked){border-color:var(--brick)}
+.ck:has(input:focus-visible){outline:3px solid var(--brick);outline-offset:2px}
+.cnt{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.res{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.res li{border-bottom:1px solid var(--line)}
+.res button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:86px 52px 52px minmax(0,1fr);gap:10px;width:100%;padding:10px 6px;cursor:pointer;font-size:14px;align-items:baseline}
+.res button:hover{background:var(--panel)}
+.res .k{font-weight:800}.res .s{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .img{color:var(--brick);font-weight:600}
+.res .rn{color:var(--brick);font-weight:600}
+.empty{padding:18px 0;color:var(--mute)}
+.hs{margin:0 16px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.hs summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:700}
+.hs summary::-webkit-details-marker{display:none}
+.hs summary::before{content:"▸";color:var(--brick);transition:transform .15s}
+.hs[open] summary::before{transform:rotate(90deg)}
+.hs summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px;border-radius:10px}
+.hs .hb{padding:0 16px 14px;font-size:15px;line-height:1.7}
+.hs .src{font-size:13px;color:var(--mute);border-left:3px solid var(--brick);padding:6px 10px;margin:0 0 10px;background:var(--bg);border-radius:0 6px 6px 0}
+.hs .src b{color:var(--ink)}
+.hs h4{font-size:15px;margin:12px 0 4px}
+.hs .tw{overflow-x:auto;margin:6px 0}.hs table{border-collapse:collapse;font-size:13px;min-width:100%}.hs th,.hs td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.hs th{background:var(--line)}.hs li.sub{margin-left:18px;list-style:circle}.hs h5{margin:10px 0 4px;font-size:14px}
+.hs .eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--bg);border-radius:6px;padding:6px 10px;margin:4px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.hs ul{margin:4px 0;padding-left:20px}
+.hs p{margin:6px 0}
+.hs .none{color:var(--mute)}
+.seenbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seenbar .ck{height:40px}
+.seenbar .sc{font-size:13px;color:var(--mute)}
+.res .ok{color:var(--brick);font-weight:800}
+@media(max-width:600px){.nav{margin-left:0;width:100%}.nav button{flex:1}.find{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.find>input,.find .checks,#fg,#fr{grid-column:1/-1}.checks .ck{flex:1;justify-content:center}.res button{grid-template-columns:76px 44px minmax(0,1fr)}.res .rk{display:none}}
+@media(prefers-reduced-motion:no-preference){.paper img{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>건축구조기술사 기출 뷰어</h1>
+  <p class="sub" id="sub">불러오는 중…</p>
+
+  <div class="pick" role="group" aria-label="문제 선택">
+    <label>회차<select id="sr"></select></label>
+    <label>교시<select id="sp"></select></label>
+    <label>번호<select id="sn"></select></label>
+    <div class="nav">
+      <button class="ghost" id="prev" aria-label="이전 문제">◀ 이전</button>
+      <button id="next" aria-label="다음 문제">다음 ▶</button>
+    </div>
+  </div>
+
+  <article class="sheet" aria-live="polite">
+    <div class="meta" id="meta"></div>
+    <div class="seenbar"><label class="ck"><input type="checkbox" id="seen">봤어요</label><span class="sc" id="seencnt"></span></div>
+    <div id="body"></div>
+    <div class="extra" id="extra"></div>
+    <div id="hsbox"></div>
+  </article>
+
+  <h2>문제 찾기</h2>
+  <div class="find">
+    <input id="q" type="search" placeholder="키워드 (예: 지진토압, 블록전단)" aria-label="키워드">
+    <div class="checks" role="group" aria-label="유형">
+      <label class="ck"><input type="checkbox" id="c1" value="계산" checked>계산</label>
+      <label class="ck"><input type="checkbox" id="c2" value="서술" checked>서술</label>
+      <label class="ck"><input type="checkbox" id="c3">안 본 것만</label>
+    </div>
+    <select id="fg" aria-label="그룹"><option value="">그룹 전체</option></select>
+    <select id="fr" aria-label="순위"><option value="">순위 전체</option></select>
+  </div>
+  <p class="cnt" id="cnt"></p>
+  <ul class="res" id="res"></ul>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=[],byKey={},cur=null,H={};
+let SEEN=new Set();
+function saveSeen(){store.set('gv-seen',JSON.stringify([...SEEN]))}
+function seenCnt(){$('seencnt').textContent=`본 문제 ${SEEN.size} / ${D.length}`}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+try{SEEN=new Set(JSON.parse(store.get('gv-seen')||'[]'))}catch(e){}
+
+function opts(sel,vals,label){sel.innerHTML=vals.map(v=>`<option value="${esc(v[0])}">${esc(v[1])}</option>`).join('')}
+function rounds(){const m={};D.forEach(d=>{m[d.r]=m[d.r]||d.i});return Object.keys(m).map(Number).sort((a,b)=>b-a).map(r=>[r,`${r}회${m[r]?' · 시험지':''}`])}
+function periods(r){return [...new Set(D.filter(d=>d.r==r).map(d=>d.p))].sort().map(p=>[p,`${p}교시`])}
+function nums(r,p){return D.filter(d=>d.r==r&&d.p==p).map(d=>d.n).sort((a,b)=>a-b).map(n=>[n,`${n}번`])}
+
+function md(t){
+  const out=[];let ul=false,tb=null;
+  const flushT=()=>{if(!tb)return;let h='<div class="tw"><table>';tb.forEach((r,i)=>{const c=r.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());h+='<tr>'+c.map(x=>i?'<td>'+inl(x)+'</td>':'<th>'+inl(x)+'</th>').join('')+'</tr>'});out.push(h+'</table></div>');tb=null};
+  for(const raw of String(t).split('\n')){const l=raw.trim();
+    if(l.startsWith('|')){if(ul){out.push('</ul>');ul=false}if(/^\|[\s:|-]+\|$/.test(l))continue;(tb=tb||[]).push(l);continue}
+    flushT();
+    if(l.startsWith('- ')){if(!ul){out.push('<ul>');ul=true}out.push('<li'+(/^\s{2,}-/.test(raw)?' class="sub"':'')+'>'+inl(l.slice(2))+'</li>');continue}
+    if(ul){out.push('</ul>');ul=false}
+    if(!l)continue;
+    if(l.startsWith('$ ')){out.push('<div class="eq">'+inl(l.slice(2))+'</div>');continue}
+    if(l.startsWith('### '))out.push('<h5>'+inl(l.slice(4))+'</h5>');
+    else if(l.startsWith('## '))out.push('<h4>'+inl(l.slice(3))+'</h4>');
+    else if(/^\d+\. /.test(l))out.push('<p class="ol">'+inl(l)+'</p>');
+    else out.push('<p>'+inl(l)+'</p>');}
+  flushT();if(ul)out.push('</ul>');return out.join('');
+}
+function inl(x){return esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function renderH(d){
+  const box=$('hsbox'),h=H[d.k];
+  if(!h){box.innerHTML='';return}
+  const src=(h.s||[]).map(x=>`<div>${x.o?'✏️':'📖'} <b>${esc(x.d)}</b>${x.c?' · '+esc(x.c):''}${x.p?' · '+esc(x.p)+'쪽':''}</div>`).join('');
+  box.innerHTML=`<details class="hs"><summary>${d.t==='계산'?'풀이 보기':'해설 보기'}</summary><div class="hb">${src?`<div class="src">${src}</div>`:''}${h.b?md(h.b):''}${h.n?`<p class="none">⚠️ ${inl(h.n)}</p>`:''}</div></details>`;
+}
+function show(k,push){
+  const d=byKey[k]; if(!d) return; cur=d;
+  opts($('sp'),periods(d.r)); opts($('sn'),nums(d.r,d.p));
+  $('sr').value=d.r;$('sp').value=d.p;$('sn').value=d.n;
+  $('meta').innerHTML=`<span class="key">${esc(d.k)}</span><span class="chip t">${esc(d.t)}</span>`+
+    (d.g?`<span class="chip">${esc(d.g)}</span>`:'')+
+    (d.c?`<span class="chip">${esc(d.c)}${d.m&&d.c!==d.m&&d.m!==d.an?' · '+esc(d.m):''}</span>`:'')+
+    (d.ra?`<span class="chip r">순위 ${esc(d.ra)}${d.an?' · '+esc(d.an):d.ra==='제외'?' (분석 제외 파트)':''}${d.tier?' · '+esc(d.tier):''}</span>`:'');
+  const alt=`${d.k} 문제 원본: ${d.q}`;
+  if(d.i&&d.sp){
+    const [nm,y,h,w]=d.sp;
+    $('body').innerHTML=`<div class="paper"><div class="spr"><img src="sp/${esc(nm)}.png" alt="${esc(alt)}"></div></div>`;
+    const box=$('body').querySelector('.spr');box.style.aspectRatio=`${w} / ${h}`;box.querySelector('img').style.top=`${-y/h*100}%`;
+  }else{
+    $('body').innerHTML=d.i?`<div class="paper"><img src="img/${esc(d.k)}.png" alt="${esc(alt)}"></div>`
+      :`<div class="txt">${esc(d.q)}<div class="note">이 문제는 시험지 이미지가 없어 문장만 보여요. 그림·조건표는 원본에서 확인하세요.</div></div>`;
+  }
+  $('extra').textContent=d.x?`추가 분류: ${d.x}`:'';
+  renderH(d);
+  $('seen').checked=SEEN.has(d.k);seenCnt();
+  store.set('gv-last',d.k);
+  const h='#p'+d.k; if(location.hash!==h){push?history.pushState(null,'',h):history.replaceState(null,'',h)}
+}
+function step(dir){const i=D.indexOf(cur);const n=D[i+dir];if(n)show(n.k,true)}
+
+function types(){return ['c1','c2'].filter(id=>$(id).checked).map(id=>$(id).value)}
+function find(){
+  const q=$('q').value.trim().toLowerCase(),T=types(),g=$('fg').value,r=$('fr').value;
+  const U=$('c3').checked;
+  const L=D.filter(d=>(!U||!SEEN.has(d.k))&&T.includes(d.t)&&(!g||d.g===g)&&(!r||d.ra===r)&&(!q||(d.q+' '+d.m+' '+d.c+' '+d.x+' '+(d.an||'')).toLowerCase().includes(q)));
+  const active=q||g||r||U||T.length<2;
+  $('cnt').textContent=!T.length?'계산·서술 중 하나 이상 체크해 주세요.':active?`${L.length}문제 · 최신 회차부터, 본 문제는 ✓ 표시`:'키워드나 그룹·순위를 고르면 해당 기출이 여기에 모여요.';
+  const S=active?L.slice().sort((a,b)=>b.r-a.r||a.p-b.p||a.n-b.n).slice(0,300):[];
+  $('res').innerHTML=S.length?S.map(d=>`<li><button data-k="${esc(d.k)}"><span class="k">${esc(d.k)}${SEEN.has(d.k)?' <span class="ok" aria-label="본 문제">✓</span>':''}</span><span>${esc(d.t)}</span><span class="rk">${esc(d.ra)}</span><span class="s">${d.an?`<b class="rn">${esc(d.an)}</b> `:''}${esc(d.q)}</span></button></li>`).join('')
+    :(active&&T.length?'<li class="empty">맞는 문제가 없어요.</li>':'');
+}
+const cmpR=(a,b)=>{const[x1,y1]=a.split('-').map(Number),[x2,y2]=b.split('-').map(Number);return x1-x2||y1-y2};
+function rankOpts(){
+  const g=$('fg').value,cur=$('fr').value,m=new Map();
+  D.forEach(d=>{if(d.ra&&d.ra!=='제외'&&(!g||d.g===g))m.set(d.ra,[d.an||'',d.tier||'',d.g])});
+  const byG=new Map();[...m.keys()].sort(cmpR).forEach(r=>{const G=m.get(r)[2];if(!byG.has(G))byG.set(G,[]);byG.get(G).push(r)});
+  $('fr').innerHTML='<option value="">순위 전체</option>'+[...byG].map(([G,rs])=>`<optgroup label="${esc(G)}">`+rs.map(r=>{const[n,t]=m.get(r);return `<option value="${esc(r)}">${esc(r)} ${esc(n)}${t?' ('+esc(t.split(' ')[0])+')':''}</option>`}).join('')+'</optgroup>').join('')+(!g?'<option value="제외">제외 (분석 제외 파트)</option>':'');
+  if([...$('fr').options].some(o=>o.value===cur))$('fr').value=cur;
+}
+
+$('sr').addEventListener('change',()=>{const r=+$('sr').value;const d=D.find(x=>x.r===r);if(d)show(d.k,true)});
+$('sp').addEventListener('change',()=>{const r=+$('sr').value,p=+$('sp').value;const d=D.find(x=>x.r===r&&x.p===p);if(d)show(d.k,true)});
+$('sn').addEventListener('change',()=>show(`${$('sr').value}-${$('sp').value}-${$('sn').value}`,true));
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+$('q').addEventListener('input',find);['c1','c2','c3','fr'].forEach(id=>$(id).addEventListener('change',find));
+$('seen').addEventListener('change',()=>{if(!cur)return;$('seen').checked?SEEN.add(cur.k):SEEN.delete(cur.k);saveSeen();seenCnt();find()});$('fg').addEventListener('change',()=>{rankOpts();find()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){show(b.dataset.k,true);window.scrollTo({top:0,behavior:'smooth'})}});
+addEventListener('hashchange',()=>{const k=location.hash.replace(/^#p/,'');if(byKey[k]&&cur?.k!==k)show(k)});
+
+Promise.resolve(window.PROBLEMS).then(j=>{
+  D=j.sort((a,b)=>a.r-b.r||a.p-b.p||a.n-b.n); D.forEach(d=>byKey[d.k]=d);
+  opts($('sr'),rounds());
+  const gs=[...new Set(D.map(d=>d.g).filter(Boolean))].sort();
+  $('fg').innerHTML+=gs.map(g=>`<option>${esc(g)}</option>`).join('');
+  rankOpts();
+  const withImg=D.filter(d=>d.i).length, rr=[...new Set(D.filter(d=>d.i).map(d=>d.r))];
+  $('sub').textContent=`99~140회 ${D.length}문제 · 시험지 이미지 ${withImg}문제(${Math.min(...rr)}~${Math.max(...rr)}회) · ←/→ 키로 넘기기`;
+  Promise.resolve(window.HAESUL||{}).then(x=>{H=x||{};if(cur)renderH(cur)}).catch(()=>{});
+  const h=location.hash.replace(/^#p/,''),last=store.get('gv-last');
+  const start=byKey[h]?h:byKey[last]?last:D.filter(d=>d.i).slice(-1)[0]?.k||D[D.length-1].k;
+  show(start); find();
+}).catch(()=>{$('sub').textContent='문제 목록을 불러오지 못했어요. 페이지를 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>
