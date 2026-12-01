@@ -165,7 +165,7 @@ function show(k,push){
     (d.c?`<span class="chip">${esc(d.c)}${d.m&&d.c!==d.m&&d.m!==d.an?' · '+esc(d.m):''}</span>`:'')+
     (d.ra?`<span class="chip r">순위 ${esc(d.ra)}${d.an?' · '+esc(d.an):d.ra==='제외'?' (분석 제외 파트)':''}${d.tier?' · '+esc(d.tier):''}</span>`:'');
   const alt=`${d.k} 문제 원본: ${d.q}`;
-  if(d.i&&d.sp){
+  if(false&&d.i&&d.sp){
     const [nm,y,h,w]=d.sp;
     $('body').innerHTML=`<div class="paper"><div class="spr"><img src="sp/${esc(nm)}.png" alt="${esc(alt)}"></div></div>`;
     const box=$('body').querySelector('.spr');box.style.aspectRatio=`${w} / ${h}`;box.querySelector('img').style.top=`${-y/h*100}%`;
