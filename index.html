@@ -67,6 +67,7 @@ h2{font-size:20px;margin:34px 0 10px}
 .hs .src b{color:var(--ink)}
 .hs h4{font-size:15px;margin:12px 0 4px}
 .hs .tw{overflow-x:auto;margin:6px 0}.hs table{border-collapse:collapse;font-size:13px;min-width:100%}.hs th,.hs td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.hs th{background:var(--line)}.hs li.sub{margin-left:18px;list-style:circle}.hs h5{margin:10px 0 4px;font-size:14px}
+.hs sub,.hs sup{font-size:.72em;line-height:0}
 .hs .eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--bg);border-radius:6px;padding:6px 10px;margin:4px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
 .hs ul{margin:4px 0;padding-left:20px}
 .hs p{margin:6px 0}
@@ -121,6 +122,7 @@ h2{font-size:20px;margin:34px 0 10px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss=x=>x.replace(/\^([−-]?\((?:[^()]|\([^()]*\))*\)|[−-]?(?:[0-9.]+[A-Za-zπ]*|[A-Za-zπ¼½¾]+))/g,(m,g)=>'<sup>'+(g[0]==='('?g.slice(1,-1):g)+'</sup>').replace(/([A-Za-zα-ωΑ-Ω∫)\]])_(\((?:[^()]|\([^()]*\))*\)|\d+(?:\.\d+)?|[A-Za-z0-9α-ωΑ-Ω]+(?:,[A-Za-z0-9]+)*)/g,(m,a,g)=>a+'<sub>'+(g[0]==='('?g.slice(1,-1):g)+'</sub>');
 let D=[],byKey={},cur=null,H={};
 let SEEN=new Set();
 function saveSeen(){store.set('gv-seen',JSON.stringify([...SEEN]))}
@@ -149,11 +151,11 @@ function md(t){
     else out.push('<p>'+inl(l)+'</p>');}
   flushT();if(ul)out.push('</ul>');return out.join('');
 }
-function inl(x){return esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function inl(x){return ss(esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'))}
 function renderH(d){
   const box=$('hsbox'),h=H[d.k];
   if(!h){box.innerHTML='';return}
-  const src=(h.s||[]).map(x=>`<div>${x.o?'✏️':'📖'} <b>${esc(x.d)}</b>${x.c?' · '+esc(x.c):''}${x.p?' · '+esc(x.p)+'쪽':''}</div>`).join('');
+  const src=(h.s||[]).map(x=>`<div>${x.o?'✏️':'📖'} <b>${ss(esc(x.d))}</b>${x.c?' · '+ss(esc(x.c)):''}${x.p?' · '+esc(x.p)+'쪽':''}</div>`).join('');
   box.innerHTML=`<details class="hs"><summary>${d.t==='계산'?'풀이 보기':'해설 보기'}</summary><div class="hb">${src?`<div class="src">${src}</div>`:''}${h.b?md(h.b):''}${h.n?`<p class="none">⚠️ ${inl(h.n)}</p>`:''}</div></details>`;
 }
 function show(k,push){
